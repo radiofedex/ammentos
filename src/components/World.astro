@@ -1,0 +1,16 @@
+<canvas id="world" class="fixed inset-0 z-0 h-full w-full" aria-hidden="true"></canvas>
+
+<script>
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { initWorld } from '../scripts/world';
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const world = initWorld(document.querySelector<HTMLCanvasElement>('#world')!, reduced);
+
+	ScrollTrigger.create({
+		trigger: '#world-track',
+		start: 'top top',
+		end: 'bottom bottom',
+		onUpdate: (self) => world.setProgress(self.progress),
+	});
+</script>

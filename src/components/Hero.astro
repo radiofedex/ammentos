@@ -6,97 +6,9 @@ const links = [
 	['Viaggi', '#viaggi'],
 ];
 
-// Pini segnaposto: [x, altezza]
-const pines = [
-	[60, 190], [150, 250], [250, 170], [1290, 200], [1390, 270], [1490, 180], [1560, 230],
-];
 ---
 
-<section id="hero" class="relative h-[100svh] min-h-[560px] overflow-hidden bg-ghiacciaio">
-	<!-- Livelli: ogni file illustrato sostituirà un <svg> con la stessa classe. -->
-	<div class="layer" data-speed="0.05" data-layer="sky">
-		<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-			<defs>
-				<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-					<stop offset="0" stop-color="#8fb0c4" />
-					<stop offset="0.55" stop-color="#cdd9dc" />
-					<stop offset="1" stop-color="#ecdcc0" />
-				</linearGradient>
-				<radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
-					<stop offset="0" stop-color="#fbe9c2" stop-opacity="1" />
-					<stop offset="0.35" stop-color="#f1d6a0" stop-opacity="0.6" />
-					<stop offset="1" stop-color="#f1d6a0" stop-opacity="0" />
-				</radialGradient>
-			</defs>
-			<rect width="1600" height="900" fill="url(#sky)" />
-			<circle cx="1180" cy="300" r="260" fill="url(#sun)" />
-			<circle cx="1180" cy="300" r="54" fill="#fbf0d6" />
-		</svg>
-	</div>
-
-	<div class="layer" data-speed="0.08" data-layer="clouds">
-		<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-			<g class="cloud" data-drift="60" fill="#f7f1e6" opacity="0.8">
-				<ellipse cx="300" cy="230" rx="170" ry="26" />
-				<ellipse cx="380" cy="205" rx="110" ry="24" />
-			</g>
-			<g class="cloud" data-drift="-40" fill="#f7f1e6" opacity="0.65">
-				<ellipse cx="900" cy="150" rx="210" ry="24" />
-				<ellipse cx="840" cy="130" rx="120" ry="22" />
-			</g>
-			<g class="cloud" data-drift="80" fill="#f7f1e6" opacity="0.55">
-				<ellipse cx="1400" cy="440" rx="150" ry="18" />
-			</g>
-		</svg>
-	</div>
-
-	<div class="layer" data-speed="0.14" data-layer="far">
-		<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-			<path d="M0 640 L170 470 L300 560 L470 400 L640 560 L800 500 L980 380 L1160 540 L1320 450 L1480 540 L1600 490 V900 H0Z" fill="#a3b6c4" opacity="0.75" />
-			<path d="M0 700 L140 600 L260 660 L420 540 L580 660 L760 590 L960 500 L1140 640 L1340 560 L1600 650 V900 H0Z" fill="#8ea6b4" opacity="0.85" />
-		</svg>
-	</div>
-
-	<div class="layer" data-speed="0.24" data-layer="main">
-		<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-			<defs>
-				<linearGradient id="rock" x1="0" y1="0" x2="1" y2="0">
-					<stop offset="0" stop-color="#5d6f82" />
-					<stop offset="0.55" stop-color="#4a5c70" />
-					<stop offset="1" stop-color="#36485c" />
-				</linearGradient>
-			</defs>
-			<path d="M330 900 L700 330 L790 250 L880 180 L1010 330 L1330 900Z" fill="url(#rock)" />
-			<!-- ombra sul versante destro -->
-			<path d="M880 180 L1010 330 L1330 900 H960 L930 520 L900 380Z" fill="#14202b" opacity="0.22" />
-			<!-- neve in cima -->
-			<path d="M880 180 L790 250 L822 262 L850 300 L880 270 L910 318 L945 290 L1010 330 L940 240Z" fill="#f4efe6" />
-			<path d="M700 330 L790 250 L822 262 L772 320 L740 312Z" fill="#f4efe6" opacity="0.9" />
-		</svg>
-	</div>
-
-	<div class="layer" data-speed="0.36" data-layer="hills">
-		<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-			<path d="M0 760 C220 690 420 730 640 770 C860 810 1080 700 1300 730 C1450 750 1540 780 1600 770 V900 H0Z" fill="#6c8f86" />
-			<path d="M0 820 C260 770 520 830 780 820 C1060 810 1300 770 1600 830 V900 H0Z" fill="#4f7c7a" />
-		</svg>
-	</div>
-
-	<div class="layer" data-speed="0.5" data-layer="pines">
-		<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-			<path d="M0 900 V860 C300 840 500 880 800 870 C1100 860 1300 840 1600 870 V900Z" fill="#14202b" />
-			{pines.map(([x, h]) => (
-				<g fill="#1d3338">
-					<rect x={x - 5} y={880 - h * 0.2} width="10" height={h * 0.2} fill="#14202b" />
-					<path d={`M${x} ${880 - h} L${x + h * 0.2} ${880 - h * 0.55} H${x + h * 0.1} L${x + h * 0.26} ${880 - h * 0.22} H${x - h * 0.26} L${x - h * 0.1} ${880 - h * 0.55} H${x - h * 0.2}Z`} />
-				</g>
-			))}
-		</svg>
-	</div>
-
-	<!-- Luce calda sul fondo -->
-	<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-notte/35 via-transparent to-transparent"></div>
-
+<section id="hero" class="relative h-[100svh] min-h-[560px]">
 	<header class="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-6 md:px-12">
 		<a href="#hero" class="font-display text-lg tracking-[0.18em] text-avorio">AMMENTOS</a>
 		<nav class="hidden items-center gap-10 md:flex">
@@ -108,7 +20,7 @@ const pines = [
 		<a href="#candidati" class="label border border-avorio/70 px-4 py-2 text-avorio md:hidden">Candidati</a>
 	</header>
 
-	<div class="absolute inset-x-0 top-[22%] z-10 px-6 text-center">
+	<div id="hero-copy" class="absolute inset-x-0 top-[22%] z-10 px-6 text-center [text-shadow:0_2px_30px_rgba(20,32,43,0.25)]">
 		<p class="label hero-line mb-8 text-avorio/85">Milano · Club privato di viaggi</p>
 		<h1 class="hero-line font-display text-[clamp(2.6rem,11vw,9rem)] font-light leading-none tracking-[0.12em] text-avorio">
 			AMMENTOS
@@ -121,67 +33,27 @@ const pines = [
 	<div class="label absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-avorio/80">Scorri</div>
 </section>
 
-<style>
-	.layer {
-		position: absolute;
-		inset: 0;
-		will-change: transform;
-	}
-	.layer :global(svg) {
-		width: 100%;
-		height: 100%;
-		display: block;
-	}
-</style>
-
 <script>
 	import { gsap } from 'gsap';
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 	gsap.registerPlugin(ScrollTrigger);
 
-	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-	if (!reduced) {
-		const hero = document.querySelector<HTMLElement>('#hero')!;
-
-		// Parallasse: i livelli vicini scendono di più dei lontani.
-		hero.querySelectorAll<HTMLElement>('.layer').forEach((layer) => {
-			const speed = parseFloat(layer.dataset.speed ?? '0');
-			gsap.to(layer, {
-				y: () => hero.offsetHeight * speed,
-				ease: 'none',
-				scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
-			});
-		});
-
-		// Nuvole che scorrono piano.
-		hero.querySelectorAll<SVGGElement>('.cloud').forEach((cloud) => {
-			gsap.to(cloud, {
-				x: parseFloat(cloud.dataset.drift ?? '40'),
-				duration: 40,
-				ease: 'sine.inOut',
-				yoyo: true,
-				repeat: -1,
-			});
-		});
-
-		// Titolo: entrata riga per riga.
+	if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		gsap.from('.hero-line', {
 			y: 28,
 			opacity: 0,
-			duration: 1.6,
+			duration: 1.8,
 			ease: 'power3.out',
-			stagger: 0.25,
-			delay: 0.2,
+			stagger: 0.28,
+			delay: 0.3,
 		});
 
-		// Testo che si dissolve mentre si scorre.
-		gsap.to('#hero .z-10', {
+		gsap.to('#hero-copy', {
 			opacity: 0,
-			y: -40,
+			y: -50,
 			ease: 'none',
-			scrollTrigger: { trigger: hero, start: 'top top', end: '55% top', scrub: true },
+			scrollTrigger: { trigger: '#hero', start: 'top top', end: '60% top', scrub: true },
 		});
 	}
 </script>
