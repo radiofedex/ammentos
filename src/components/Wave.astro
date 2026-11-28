@@ -1,4 +1,5 @@
 <section id="onda" class="relative h-[300svh]">
+	<div id="wave-shade" class="pointer-events-none fixed inset-x-0 bottom-0 z-[5] h-[65svh] bg-gradient-to-t from-notte/90 via-notte/55 to-transparent opacity-0"></div>
 	<div class="sticky top-0 grid h-[100svh] place-items-end justify-items-center px-6 pb-[14svh] text-center">
 		<div id="wave-copy" class="opacity-0 [text-shadow:0_2px_30px_rgba(10,24,36,0.6)]">
 			<h2 class="font-display text-[clamp(2.2rem,7vw,5.5rem)] font-light italic leading-tight text-avorio">
@@ -16,8 +17,13 @@
 	gsap.registerPlugin(ScrollTrigger);
 
 	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		gsap.set('#wave-copy', { opacity: 1 });
+		gsap.set(['#wave-copy', '#wave-shade'], { opacity: 1 });
 	} else {
+		gsap.to('#wave-shade', {
+			opacity: 1,
+			ease: 'none',
+			scrollTrigger: { trigger: '#onda', start: '50% top', end: '75% top', scrub: true },
+		});
 		gsap.fromTo(
 			'#wave-copy',
 			{ opacity: 0, y: 30 },

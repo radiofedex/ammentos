@@ -70,8 +70,8 @@ import Logo from './Logo.astro';
 		const hole = { r: 0 };
 
 		gsap.set(lines, { strokeDashoffset: 1 });
-		gsap.set(dots, { scale: 0, opacity: 0 });
-		gsap.set(core, { scale: 0, opacity: 0 });
+		gsap.set(dots, { scale: 0, opacity: 0, transformOrigin: '50% 50%' });
+		gsap.set(core, { scale: 0, opacity: 0, svgOrigin: '375 375' });
 
 		const tl = gsap.timeline({ onComplete: finish });
 		tl.to(lines, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', stagger: { each: 0.025, from: 'start' } })
