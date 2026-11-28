@@ -70,6 +70,8 @@ body::after {
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	padding: 1rem 2.2rem;
+	text-shadow: none;
+	box-shadow: 0 10px 30px rgba(6, 24, 42, 0.35);
 	transition: background-color 0.4s, color 0.4s, transform 0.4s;
 }
 .btn:hover {
