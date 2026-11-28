@@ -4,12 +4,17 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <div id="world" class="fixed inset-0 z-0 bg-notte" data-base={base} aria-hidden="true">
 	<canvas id="seq-mountain" class="absolute inset-0 h-full w-full"></canvas>
-	<canvas id="seq-sea" class="absolute inset-0 h-full w-full opacity-0"></canvas>
-	<!-- Color grading: blu notte morbido + vignetta -->
+	<!-- Color grading della montagna: blu notte profondo + vignetta -->
 	<div class="absolute inset-0 bg-[#16405f] opacity-70 mix-blend-multiply"></div>
 	<div class="absolute inset-0 bg-notte/30"></div>
 	<div class="absolute inset-0 bg-gradient-to-b from-notte/70 via-transparent to-notte/80"></div>
-	<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(10,24,36,0.55)_100%)]"></div>
+	<div id="sea-layer" class="absolute inset-0 opacity-0">
+		<canvas id="seq-sea" class="absolute inset-0 h-full w-full"></canvas>
+		<!-- Grading del mare: piu leggero, per tenere la schiuma luminosa -->
+		<div class="absolute inset-0 bg-[#0e3550] opacity-35 mix-blend-multiply"></div>
+		<div class="absolute inset-0 bg-gradient-to-b from-notte/55 via-transparent to-transparent"></div>
+		<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(10,24,36,0.45)_100%)]"></div>
+	</div>
 </div>
 
 <script>
@@ -23,6 +28,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	const base = root.dataset.base ?? '';
 	const mountainEl = document.querySelector<HTMLCanvasElement>('#seq-mountain')!;
 	const seaEl = document.querySelector<HTMLCanvasElement>('#seq-sea')!;
+	const seaLayer = document.querySelector<HTMLElement>('#sea-layer')!;
 	const mountain = new FrameSequence(mountainEl, `${base}/frames/mountain`, 72);
 	const sea = new FrameSequence(seaEl, `${base}/frames/sea`, 100);
 
@@ -36,7 +42,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	const render = () => {
 		mountain.draw(clamp(cur / 0.5));
 		sea.draw(clamp((cur - 0.42) / 0.58));
-		seaEl.style.opacity = String(smooth(0.36, 0.52, cur));
+		seaLayer.style.opacity = String(smooth(0.36, 0.52, cur));
 	};
 	render();
 
