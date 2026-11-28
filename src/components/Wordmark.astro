@@ -1,0 +1,24 @@
+---
+// "AMMENTOS" con la A senza traversa (Λ), disegnata in SVG sulle metriche di Jost Light.
+interface Props {
+	class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<span class:list={['wordmark', className]} role="img" aria-label="Ammentos">
+	<span aria-hidden="true"
+		><svg class="lambda" viewBox="0 0 72 70" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linejoin="miter" stroke-miterlimit="10"
+			><path d="M3.5 70 L36 3.6 L68.5 70" /></svg
+		>MMENTOS</span
+	>
+</span>
+
+<style>
+	.lambda {
+		display: inline-block;
+		height: 0.7em;
+		width: 0.72em;
+		overflow: visible;
+	}
+</style>

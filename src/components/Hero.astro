@@ -1,5 +1,6 @@
 ---
 import Logo from './Logo.astro';
+import Wordmark from './Wordmark.astro';
 
 const links = [
 	['Il club', '#club'],
@@ -13,7 +14,7 @@ const links = [
 	<header class="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 md:px-12">
 		<a href="#hero" class="flex items-center gap-3" aria-label="Ammentos, torna in cima">
 			<Logo class="h-9 w-9" />
-			<span class="font-logo text-[0.95rem] font-light tracking-[0.34em] text-avorio">AMMENTOS</span>
+			<Wordmark class="font-logo text-[0.95rem] font-light tracking-[0.34em] text-avorio" />
 		</a>
 		<nav class="hidden items-center gap-10 md:flex" aria-label="Principale">
 			{links.map(([label, href]) => (
@@ -25,9 +26,8 @@ const links = [
 	</header>
 
 	<div id="hero-copy" class="absolute inset-x-0 top-[26%] z-10 px-6 text-center [text-shadow:0_2px_50px_rgba(10,24,36,0.8),0_1px_6px_rgba(10,24,36,0.5)]">
-		<p class="label hero-line mb-8 text-avorio/80">Milano · Club privato di viaggi</p>
 		<h1 class="hero-line font-logo text-[clamp(2.4rem,10vw,8rem)] font-light leading-none tracking-[0.2em] text-avorio">
-			AMMENTOS
+			<Wordmark />
 		</h1>
 		<p class="hero-line mx-auto mt-10 max-w-md font-display text-base italic text-avorio/90 md:text-lg">
 			Un club per chi viaggia per una passione, e la vive con chi ci è nato dentro.
