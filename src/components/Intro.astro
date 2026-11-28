@@ -3,9 +3,9 @@ import Wordmark from './Wordmark.astro';
 ---
 
 <div id="intro" class="fixed inset-0 z-[200] bg-notte" aria-hidden="true"></div>
-<div id="intro-ring" class="pointer-events-none fixed left-1/2 top-1/2 z-[201] rounded-full border border-oro/80 opacity-0" aria-hidden="true"></div>
+<div id="intro-ring" class="pointer-events-none fixed left-0 top-0 z-[201] rounded-full border border-oro/80 opacity-0" aria-hidden="true"></div>
 <div id="intro-logo" class="pointer-events-none fixed inset-0 z-[202] grid place-items-center" aria-hidden="true">
-	<Wordmark class="intro-word font-logo text-[clamp(1.9rem,8.5vw,6.5rem)] font-light tracking-[0.3em] text-avorio" />
+	<Wordmark class="intro-word text-[clamp(2.2rem,10vw,6rem)] text-avorio" />
 </div>
 <button
 	id="intro-skip"
@@ -18,8 +18,10 @@ import Wordmark from './Wordmark.astro';
 <style is:global>
 	#intro {
 		--r: 0px;
-		-webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1.5px));
-		mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1.5px));
+		--cx: 50%;
+		--cy: 50%;
+		-webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 1.5px));
+		mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--r), #000 calc(var(--r) + 1.5px));
 	}
 	html.intro-done #intro,
 	html.intro-done #intro-ring,
@@ -66,7 +68,19 @@ import Wordmark from './Wordmark.astro';
 		w.__lenis?.stop();
 
 		const word = logoWrap.querySelector<HTMLElement>('.intro-word')!;
-		const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 60;
+		// il foro si apre dal centro della spirale (la "O" del logo)
+		const SPIRAL = { x: 0.825, y: 0.59 };
+		const b = word.getBoundingClientRect();
+		const cx = b.left + b.width * SPIRAL.x;
+		const cy = b.top + b.height * SPIRAL.y;
+		const maxR = Math.max(
+			Math.hypot(cx, cy), Math.hypot(window.innerWidth - cx, cy),
+			Math.hypot(cx, window.innerHeight - cy), Math.hypot(window.innerWidth - cx, window.innerHeight - cy),
+		) + 60;
+		intro.style.setProperty('--cx', `${cx}px`);
+		intro.style.setProperty('--cy', `${cy}px`);
+		ring.style.left = `${cx}px`;
+		ring.style.top = `${cy}px`;
 		const hole = { r: 0 };
 		const setHole = () => {
 			intro.style.setProperty('--r', `${hole.r}px`);
@@ -74,17 +88,17 @@ import Wordmark from './Wordmark.astro';
 			ring.style.marginLeft = ring.style.marginTop = `${-hole.r}px`;
 		};
 
-		gsap.set(word, { opacity: 0, letterSpacing: '0.7em' });
+		gsap.set(word, { opacity: 0, scale: 0.94, transformOrigin: `${SPIRAL.x * 100}% ${SPIRAL.y * 100}%` });
 
 		const tl = gsap.timeline({ onComplete: finish });
-		tl.to(word, { opacity: 1, letterSpacing: '0.3em', duration: 2, ease: 'power3.out' })
+		tl.to(word, { opacity: 1, scale: 1, duration: 2, ease: 'power3.out' })
 			.to({}, { duration: 0.6 })
 			// il centro si apre sulla montagna
 			.add(() => reveal(), '>-0.2')
 			.set(ring, { opacity: 1 })
 			.to(hole, { r: maxR, duration: 1.9, ease: 'power3.inOut', onUpdate: setHole }, '<')
 			.to(ring, { opacity: 0, duration: 0.6, ease: 'power1.in' }, '>-0.7')
-			.to(word, { scale: 1.5, opacity: 0, duration: 1.2, ease: 'power2.in' }, '<-1.2')
+			.to(word, { scale: 6, opacity: 0, duration: 1.4, ease: 'power2.in' }, '<-1.2')
 			.to(skip, { opacity: 0, duration: 0.3 }, '<');
 
 		skip.addEventListener('click', () => {

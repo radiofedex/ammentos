@@ -1,25 +1,22 @@
 ---
-// "AMMENTOS" con la A senza traversa (Λ), disegnata in SVG sulle metriche di Jost Light.
+// Logo AMMENTOS (lettering a mano con la spirale sarda). Altezza = 1em, colore = currentColor.
 interface Props {
 	class?: string;
 }
 const { class: className = '' } = Astro.props;
+const src = `${import.meta.env.BASE_URL}/logo.png`;
 ---
 
-<span class:list={['wordmark', className]} role="img" aria-label="Ammentos">
-	<span aria-hidden="true"
-		><svg class="lambda" viewBox="0 0 72 70" fill="none" stroke="currentColor" stroke-width="6.4" stroke-linejoin="miter" stroke-miterlimit="10"
-			><path d="M2.4 76 L36 7.4 L69.6 76" /></svg
-		>MMENTOS</span
-	>
-</span>
+<span class:list={['wordmark', className]} role="img" aria-label="Ammentos" style={`--logo:url(${src})`}></span>
 
 <style>
-	.lambda {
+	.wordmark {
 		display: inline-block;
-		height: 0.7em;
-		width: 0.7em;
-		overflow: hidden;
-		vertical-align: baseline;
+		height: 1em;
+		aspect-ratio: 1600 / 222;
+		background-color: currentColor;
+		-webkit-mask: var(--logo) center / contain no-repeat;
+		mask: var(--logo) center / contain no-repeat;
+		vertical-align: middle;
 	}
 </style>
