@@ -201,9 +201,9 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 				const int N = 4;
 				void main() {
 					vec3 p = position;
-					vec2 dirs[4] = vec2[4](vec2(0.0,-1.0), vec2(0.35,-0.94), vec2(-0.5,-0.87), vec2(0.8,-0.6));
-					float len[4] = float[4](62.0, 33.0, 18.0, 9.0);
-					float st[4] = float[4](0.20, 0.16, 0.12, 0.08);
+					vec2 dirs[4] = vec2[4](vec2(-0.78,0.62), vec2(-0.55,0.83), vec2(-0.95,0.3), vec2(-0.3,0.95));
+					float len[4] = float[4](90.0, 41.0, 20.0, 9.0);
+					float st[4] = float[4](0.22, 0.16, 0.11, 0.07);
 					vec3 n = vec3(0.0, 1.0, 0.0);
 					float crest = 0.0;
 					for (int i = 0; i < N; i++) {
@@ -256,7 +256,7 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 					vec3 col = mix(water, sky, fres);
 
 					float foamNoise = vn(vWorld.xz * 0.9 + uTime * 0.15) * 0.6 + vn(vWorld.xz * 2.7 - uTime * 0.2) * 0.4;
-					float foam = smoothstep(0.42, 0.78, vCrest + (foamNoise - 0.5) * 0.45 * (0.4 + uAmp));
+					float foam = smoothstep(0.3, 0.62, vCrest + (foamNoise - 0.5) * 0.45 * (0.4 + uAmp));
 					foam *= smoothstep(0.5, 1.2, uAmp);
 					col = mix(col, uFoam, foam * 0.92);
 
@@ -277,7 +277,19 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 	const sprayPos = new Float32Array(SPRAY * 3);
 	const seeds = Array.from({ length: SPRAY }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
 	sprayGeo.setAttribute('position', new THREE.BufferAttribute(sprayPos, 3));
-	const sprayMat = new THREE.PointsMaterial({ color: '#f4efe6', size: 0.55, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
+	const sprite = (() => {
+		const c = document.createElement('canvas');
+		c.width = c.height = 64;
+		const g = c.getContext('2d')!;
+		const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+		grad.addColorStop(0, 'rgba(255,255,255,1)');
+		grad.addColorStop(0.45, 'rgba(255,255,255,0.45)');
+		grad.addColorStop(1, 'rgba(255,255,255,0)');
+		g.fillStyle = grad;
+		g.fillRect(0, 0, 64, 64);
+		return new THREE.CanvasTexture(c);
+	})();
+	const sprayMat = new THREE.PointsMaterial({ color: '#f4efe6', map: sprite, size: 1.3, transparent: true, opacity: 0, depthWrite: false, sizeAttenuation: true });
 	const spray = new THREE.Points(sprayGeo, sprayMat);
 	spray.frustumCulled = false;
 	scene.add(spray);
@@ -287,17 +299,18 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 		new THREE.Vector3(-70, 52, 160),
 		new THREE.Vector3(-24, 26, 84),
 		new THREE.Vector3(0, 7.5, 52),
-		new THREE.Vector3(0, 3.2, 38),
-		new THREE.Vector3(0, 2.3, 30),
+		new THREE.Vector3(0, 3.4, 38),
+		new THREE.Vector3(0, 1.9, 30),
 	]);
 	const lookCurve = new THREE.CatmullRomCurve3([
 		new THREE.Vector3(18, 58, -210),
 		new THREE.Vector3(18, 40, -190),
 		new THREE.Vector3(6, 14, -60),
-		new THREE.Vector3(0, 9, 0),
-		new THREE.Vector3(0, 6, 8),
+		new THREE.Vector3(48, 9, -20),
+		new THREE.Vector3(100, 5, -50),
 	]);
 	const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+	const fwd = new THREE.Vector3(), right = new THREE.Vector3();
 
 	let target = 0, t = 0, time = 0;
 
@@ -328,14 +341,17 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 		sprayMat.opacity = burst * 0.85;
 		if (burst > 0) {
 			const arr = sprayGeo.attributes.position as THREE.BufferAttribute;
+			fwd.copy(camLook).sub(camPos).setY(0).normalize();
+			right.set(-fwd.z, 0, fwd.x);
 			for (let i = 0; i < SPRAY; i++) {
 				const [a, b, c, d] = seeds[i];
 				const u = (time * (0.25 + d * 0.3) + a) % 1;
+				const ahead = 14 + c * 16, side = (b - 0.5) * 44 * (0.4 + u);
 				arr.setXYZ(
 					i,
-					camPos.x + (b - 0.5) * 34 * (0.4 + u),
-					1.2 + Math.sin(u * Math.PI) * (3 + c * 9) * burst,
-					camPos.z - 12 - c * 10,
+					camPos.x + fwd.x * ahead + right.x * side,
+					0.8 + Math.sin(u * Math.PI) * (2 + c * 8) * burst,
+					camPos.z + fwd.z * ahead + right.z * side,
 				);
 			}
 			arr.needsUpdate = true;
