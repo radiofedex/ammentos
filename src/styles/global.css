@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/inter';
+
+@theme {
+	--color-avorio: #f4efe6;
+	--color-notte: #14202b;
+	--color-ghiacciaio: #a9c1cf;
+	--color-mare: #4f7c7a;
+	--color-sabbia: #d9c7a7;
+	--color-terracotta: #b5603c;
+	--color-oro: #b89a5e;
+
+	--font-display: 'Fraunces Variable', Georgia, serif;
+	--font-sans: 'Inter Variable', system-ui, sans-serif;
+}
+
+html {
+	background: var(--color-avorio);
+	color: var(--color-notte);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+html.lenis,
+html.lenis body {
+	height: auto;
+}
+.lenis.lenis-smooth {
+	scroll-behavior: auto !important;
+}
+
+/* Grana di carta su tutto il sito */
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	pointer-events: none;
+	opacity: 0.07;
+	mix-blend-mode: multiply;
+	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.label {
+	font-size: 0.7rem;
+	letter-spacing: 0.28em;
+	text-transform: uppercase;
+}
