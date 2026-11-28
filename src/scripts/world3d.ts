@@ -96,7 +96,7 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 					vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.18, h));
 					col = mix(col, uZenith, smoothstep(0.12, 0.8, h));
 					float s = max(dot(normalize(vDir), uSun), 0.0);
-					col += uSunColor * (pow(s, 6.0) * 0.28 + pow(s, 90.0) * 0.5 + smoothstep(0.9993, 0.9997, s) * 0.9);
+					col += uSunColor * (pow(s, 6.0) * 0.28 + pow(s, 90.0) * 0.5 + smoothstep(0.9993, 0.9997, s) * 0.45);
 					gl_FragColor = vec4(col, 1.0);
 					#include <colorspace_fragment>
 				}`,

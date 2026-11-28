@@ -28,7 +28,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 	gsap.registerPlugin(ScrollTrigger);
 
-	const is3d = new URLSearchParams(location.search).get('scena') === '3d';
+	const is3d = new URLSearchParams(location.search).get('scena') !== 'video';
 	if (is3d) {
 		const c = document.querySelector<HTMLCanvasElement>('#world3d')!;
 		c.classList.remove('hidden');
