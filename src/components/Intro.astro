@@ -1,15 +1,16 @@
 ---
-import Logo from './Logo.astro';
+import Wordmark from './Wordmark.astro';
 ---
 
 <div id="intro" class="fixed inset-0 z-[200] bg-notte" aria-hidden="true"></div>
-<div id="intro-logo" class="pointer-events-none fixed inset-0 z-[201] grid place-items-center" aria-hidden="true">
-	<Logo animated class="w-[min(64vmin,460px)]" />
+<div id="intro-ring" class="pointer-events-none fixed left-1/2 top-1/2 z-[201] rounded-full border border-oro/80 opacity-0" aria-hidden="true"></div>
+<div id="intro-logo" class="pointer-events-none fixed inset-0 z-[202] grid place-items-center" aria-hidden="true">
+	<Wordmark class="intro-word font-logo text-[clamp(1.9rem,8.5vw,6.5rem)] font-light tracking-[0.3em] text-avorio" />
 </div>
 <button
 	id="intro-skip"
 	type="button"
-	class="label fixed bottom-8 left-1/2 z-[202] -translate-x-1/2 text-avorio/50 transition-colors hover:text-avorio"
+	class="label fixed bottom-8 left-1/2 z-[203] -translate-x-1/2 text-avorio/50 transition-colors hover:text-avorio"
 >
 	Salta
 </button>
@@ -21,6 +22,7 @@ import Logo from './Logo.astro';
 		mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1.5px));
 	}
 	html.intro-done #intro,
+	html.intro-done #intro-ring,
 	html.intro-done #intro-logo,
 	html.intro-done #intro-skip {
 		display: none;
@@ -32,6 +34,7 @@ import Logo from './Logo.astro';
 
 	const root = document.documentElement;
 	const intro = document.querySelector<HTMLElement>('#intro')!;
+	const ring = document.querySelector<HTMLElement>('#intro-ring')!;
 	const logoWrap = document.querySelector<HTMLElement>('#intro-logo')!;
 	const skip = document.querySelector<HTMLElement>('#intro-skip')!;
 	const w = window as any;
@@ -62,38 +65,31 @@ import Logo from './Logo.astro';
 		root.style.overflow = 'hidden';
 		w.__lenis?.stop();
 
-		const svg = logoWrap.querySelector('svg')!;
-		const lines = svg.querySelectorAll('.logo-ring, .logo-line');
-		const dots = svg.querySelectorAll('.logo-dot');
-		const core = svg.querySelector('.logo-core')!;
+		const word = logoWrap.querySelector<HTMLElement>('.intro-word')!;
 		const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 60;
 		const hole = { r: 0 };
+		const setHole = () => {
+			intro.style.setProperty('--r', `${hole.r}px`);
+			ring.style.width = ring.style.height = `${hole.r * 2}px`;
+			ring.style.marginLeft = ring.style.marginTop = `${-hole.r}px`;
+		};
 
-		gsap.set(lines, { strokeDashoffset: 1 });
-		gsap.set(dots, { scale: 0, opacity: 0, transformOrigin: '50% 50%' });
-		gsap.set(core, { scale: 0, opacity: 0, svgOrigin: '375 375' });
+		gsap.set(word, { opacity: 0, letterSpacing: '0.7em' });
 
 		const tl = gsap.timeline({ onComplete: finish });
-		tl.to(lines, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', stagger: { each: 0.025, from: 'start' } })
-			.to(dots, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.03 }, '-=0.9')
-			.to(core, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(2.4)' }, '-=0.5')
-			// il logo gira
-			.to(svg, { rotation: 360, duration: 1.7, ease: 'power3.inOut', transformOrigin: '50% 50%' }, '+=0.1')
-			// il centro si apre: il foro si allarga e il logo si dissolve verso lo spettatore
-			.add(() => reveal(), '>-0.35')
-			.to(core, { scale: 9, opacity: 0, duration: 1.3, ease: 'power2.in' }, '>-0.1')
-			.to(hole, {
-				r: maxR,
-				duration: 1.7,
-				ease: 'power3.inOut',
-				onUpdate: () => intro.style.setProperty('--r', `${hole.r}px`),
-			}, '<')
-			.to(svg, { scale: 2.6, opacity: 0, duration: 1.3, ease: 'power2.in' }, '<0.1')
+		tl.to(word, { opacity: 1, letterSpacing: '0.3em', duration: 2, ease: 'power3.out' })
+			.to({}, { duration: 0.6 })
+			// il centro si apre sulla montagna
+			.add(() => reveal(), '>-0.2')
+			.set(ring, { opacity: 1 })
+			.to(hole, { r: maxR, duration: 1.9, ease: 'power3.inOut', onUpdate: setHole }, '<')
+			.to(ring, { opacity: 0, duration: 0.6, ease: 'power1.in' }, '>-0.7')
+			.to(word, { scale: 1.5, opacity: 0, duration: 1.2, ease: 'power2.in' }, '<-1.2')
 			.to(skip, { opacity: 0, duration: 0.3 }, '<');
 
 		skip.addEventListener('click', () => {
 			tl.kill();
-			gsap.to([intro, logoWrap, skip], { opacity: 0, duration: 0.5, onComplete: finish });
+			gsap.to([intro, ring, logoWrap, skip], { opacity: 0, duration: 0.5, onComplete: finish });
 		});
 	}
 </script>

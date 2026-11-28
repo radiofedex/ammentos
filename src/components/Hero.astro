@@ -1,5 +1,4 @@
 ---
-import Logo from './Logo.astro';
 import Wordmark from './Wordmark.astro';
 
 const links = [
@@ -12,8 +11,7 @@ const links = [
 
 <section id="hero" class="relative h-[100svh] min-h-[560px]">
 	<header class="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 md:px-12">
-		<a href="#hero" class="flex items-center gap-3" aria-label="Ammentos, torna in cima">
-			<Logo class="h-9 w-9" />
+		<a href="#hero" aria-label="Ammentos, torna in cima">
 			<Wordmark class="font-logo text-[0.95rem] font-light tracking-[0.34em] text-avorio" />
 		</a>
 		<nav class="hidden items-center gap-10 md:flex" aria-label="Principale">

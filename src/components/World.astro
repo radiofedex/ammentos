@@ -29,7 +29,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	const mountainEl = document.querySelector<HTMLCanvasElement>('#seq-mountain')!;
 	const seaEl = document.querySelector<HTMLCanvasElement>('#seq-sea')!;
 	const seaLayer = document.querySelector<HTMLElement>('#sea-layer')!;
-	const mountain = new FrameSequence(mountainEl, `${base}/frames/mountain`, 72);
+	const mountain = new FrameSequence(mountainEl, `${base}/frames/mountain`, 80);
 	const sea = new FrameSequence(seaEl, `${base}/frames/sea`, 100);
 
 	const clamp = (x: number) => Math.min(1, Math.max(0, x));
