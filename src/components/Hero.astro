@@ -16,11 +16,11 @@ const links = [
 		</a>
 		<nav class="hidden items-center gap-10 md:flex" aria-label="Principale">
 			{links.map(([label, href]) => (
-				<a href={href} class="label text-avorio/80 transition-colors hover:text-oro">{label}</a>
+				<a href={href} class="label text-avorio/85 transition-colors hover:text-oro">{label}</a>
 			))}
-			<a href="#candidati" class="label border border-oro/70 px-5 py-3 text-oro transition-colors hover:bg-oro hover:text-notte">Candidati</a>
+			<a href="#candidati" class="btn !px-6 !py-3 !text-[0.78rem]">Candidati</a>
 		</nav>
-		<a href="#candidati" class="label border border-oro/70 px-4 py-2 text-oro md:hidden">Candidati</a>
+		<a href="#candidati" class="btn !px-5 !py-2.5 !text-[0.72rem] md:!hidden">Candidati</a>
 	</header>
 
 	<div id="hero-copy" class="absolute inset-x-0 top-[26%] z-10 px-6 text-center [text-shadow:0_2px_50px_rgba(10,24,36,0.8),0_1px_6px_rgba(10,24,36,0.5)]">
@@ -30,7 +30,7 @@ const links = [
 		<p class="hero-line mx-auto mt-10 max-w-md font-display text-base italic text-avorio/90 md:text-lg">
 			Un club per chi viaggia per una passione, e la vive con chi ci è nato dentro.
 		</p>
-		<a href="#candidati" class="label hero-line mt-12 inline-block border border-oro/70 bg-notte/60 px-8 py-4 text-oro backdrop-blur-sm transition-colors hover:bg-oro hover:text-notte">
+		<a href="#candidati" class="btn hero-line mt-12">
 			Candidati al club
 		</a>
 	</div>

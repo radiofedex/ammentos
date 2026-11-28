@@ -1,5 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fredoka';
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/jost';
 
@@ -14,7 +15,7 @@
 
 	--font-display: 'Fraunces Variable', Georgia, serif;
 	--font-sans: 'Inter Variable', system-ui, sans-serif;
-	--font-logo: 'Jost Variable', 'Inter Variable', sans-serif;
+	--font-logo: 'Fredoka Variable', 'Inter Variable', sans-serif;
 }
 
 html {
@@ -22,6 +23,11 @@ html {
 	color: var(--color-avorio);
 	font-family: var(--font-sans);
 	-webkit-font-smoothing: antialiased;
+}
+
+/* Titoli e corsivi morbidi, in tono con il lettering a mano del logo */
+.font-display {
+	font-variation-settings: 'SOFT' 100, 'WONK' 1;
 }
 
 html.lenis,
@@ -45,7 +51,39 @@ body::after {
 }
 
 .label {
-	font-size: 0.7rem;
-	letter-spacing: 0.28em;
+	font-family: var(--font-logo);
+	font-weight: 500;
+	font-size: 0.78rem;
+	letter-spacing: 0.16em;
 	text-transform: uppercase;
+}
+
+/* Bottoni a pillola, morbidi come le lettere del logo */
+.btn {
+	display: inline-block;
+	border-radius: 9999px;
+	background: var(--color-avorio);
+	color: var(--color-notte);
+	font-family: var(--font-logo);
+	font-weight: 600;
+	font-size: 0.85rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	padding: 1rem 2.2rem;
+	transition: background-color 0.4s, color 0.4s, transform 0.4s;
+}
+.btn:hover {
+	background: var(--color-oro);
+	transform: translateY(-2px);
+}
+.btn-ghost {
+	background: rgba(10, 24, 36, 0.35);
+	color: var(--color-avorio);
+	box-shadow: inset 0 0 0 1.5px rgba(244, 239, 230, 0.7);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+}
+.btn-ghost:hover {
+	background: var(--color-avorio);
+	color: var(--color-notte);
 }

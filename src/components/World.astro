@@ -3,6 +3,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <div id="world" class="fixed inset-0 z-0 bg-notte" data-base={base} aria-hidden="true">
+	<canvas id="world3d" class="absolute inset-0 hidden h-full w-full"></canvas>
 	<canvas id="seq-mountain" class="absolute inset-0 h-full w-full"></canvas>
 	<!-- Color grading della montagna: blu notte profondo + vignetta -->
 	<div class="absolute inset-0 bg-[#2a5a82] opacity-35 mix-blend-multiply"></div>
@@ -26,13 +27,30 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 	gsap.registerPlugin(ScrollTrigger);
 
+	const is3d = new URLSearchParams(location.search).get('scena') === '3d';
+	if (is3d) {
+		const c = document.querySelector<HTMLCanvasElement>('#world3d')!;
+		c.classList.remove('hidden');
+		document.querySelectorAll('#world > :not(#world3d)').forEach((el) => ((el as HTMLElement).style.display = 'none'));
+		const reduced3d = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		import('../scripts/world3d').then(({ initWorld }) => {
+			const world = initWorld(c, reduced3d);
+			ScrollTrigger.create({
+				trigger: '#world-track',
+				start: 'top top',
+				end: 'bottom bottom',
+				onUpdate: (self) => world.setProgress(self.progress),
+			});
+		});
+	}
+
 	const root = document.querySelector<HTMLElement>('#world')!;
 	const base = root.dataset.base ?? '';
 	const mountainEl = document.querySelector<HTMLCanvasElement>('#seq-mountain')!;
 	const seaEl = document.querySelector<HTMLCanvasElement>('#seq-sea')!;
 	const seaLayer = document.querySelector<HTMLElement>('#sea-layer')!;
-	const mountain = new FrameSequence(mountainEl, `${base}/frames/mountain`, 80);
-	const sea = new FrameSequence(seaEl, `${base}/frames/sea`, 100);
+	const mountain = is3d ? null! : new FrameSequence(mountainEl, `${base}/frames/mountain`, 80);
+	const sea = is3d ? null! : new FrameSequence(seaEl, `${base}/frames/sea`, 100);
 
 	const clamp = (x: number) => Math.min(1, Math.max(0, x));
 	const smooth = (a: number, b: number, x: number) => {
@@ -42,6 +60,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 	let target = 0, cur = 0;
 	const render = () => {
+		if (is3d) return;
 		mountain.draw(clamp(cur / 0.5));
 		sea.draw(clamp((cur - 0.42) / 0.58));
 		seaLayer.style.opacity = String(smooth(0.36, 0.52, cur));
