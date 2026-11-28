@@ -4,6 +4,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <div id="world" class="fixed inset-0 z-0 bg-notte" data-base={base} aria-hidden="true">
 	<canvas id="world3d" class="absolute inset-0 hidden h-full w-full"></canvas>
+	<div id="grade3d" class="absolute inset-0 hidden bg-gradient-to-b from-notte/55 via-notte/10 to-notte/45"></div>
 	<canvas id="seq-mountain" class="absolute inset-0 h-full w-full"></canvas>
 	<!-- Color grading della montagna: blu notte profondo + vignetta -->
 	<div class="absolute inset-0 bg-[#2a5a82] opacity-35 mix-blend-multiply"></div>
@@ -31,7 +32,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	if (is3d) {
 		const c = document.querySelector<HTMLCanvasElement>('#world3d')!;
 		c.classList.remove('hidden');
-		document.querySelectorAll('#world > :not(#world3d)').forEach((el) => ((el as HTMLElement).style.display = 'none'));
+		document.querySelector('#grade3d')!.classList.remove('hidden');
+		document.querySelectorAll('#world > :not(#world3d):not(#grade3d)').forEach((el) => ((el as HTMLElement).style.display = 'none'));
 		const reduced3d = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		import('../scripts/world3d').then(({ initWorld }) => {
 			const world = initWorld(c, reduced3d);

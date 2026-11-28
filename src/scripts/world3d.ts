@@ -6,14 +6,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 // ---------- Palette ----------
 const C = {
-	horizon: new THREE.Color('#ecd9bd'),
-	mid: new THREE.Color('#bccfd6'),
-	zenith: new THREE.Color('#7d9fb5'),
-	fog: new THREE.Color('#d3d8d4'),
-	deep: new THREE.Color('#12353d'),
-	shallow: new THREE.Color('#4f7c7a'),
+	horizon: new THREE.Color('#d29a68'),
+	mid: new THREE.Color('#3a5d77'),
+	zenith: new THREE.Color('#0f2638'),
+	fog: new THREE.Color('#2a4558'),
+	deep: new THREE.Color('#06182a'),
+	shallow: new THREE.Color('#1d4a5c'),
 	foam: new THREE.Color('#f4efe6'),
-	sun: new THREE.Color('#ffd9a0'),
+	sun: new THREE.Color('#ffc48a'),
 };
 const SUN_DIR = new THREE.Vector3(0.45, 0.2, -1).normalize();
 const FOG_DENSITY = 0.0028;
@@ -105,8 +105,8 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 	scene.add(sky);
 
 	// Luci
-	scene.add(new THREE.HemisphereLight('#cfdde6', '#6c6a5c', 1.15));
-	const sunLight = new THREE.DirectionalLight('#ffd7a3', 2.6);
+	scene.add(new THREE.HemisphereLight('#7f9fb8', '#26303a', 0.9));
+	const sunLight = new THREE.DirectionalLight('#ffc795', 2.3);
 	sunLight.position.set(0.7, 0.5, 0.45).multiplyScalar(300);
 	scene.add(sunLight);
 
