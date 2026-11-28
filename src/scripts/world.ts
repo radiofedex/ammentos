@@ -49,7 +49,10 @@ function terrainHeight(x: number, z: number) {
 	const ridge = 1 - Math.abs(2 * fbm(x * 0.0065 + 3.1, z * 0.0065 - 1.7, 4) - 1);
 	let h = Math.pow(ridge, 1.7) * 80 * depth;
 	h += fbm(x * 0.03, z * 0.03, 4) * 12 * depth;
-	h += 100 * Math.exp(-(((x - 25) ** 2) / (2 * 62 ** 2) + ((z + 215) ** 2) / (2 * 72 ** 2)));
+	const peak = Math.exp(-(((x - 25) ** 2) / (2 * 58 ** 2) + ((z + 215) ** 2) / (2 * 68 ** 2)));
+	const crag = 1 - Math.abs(2 * fbm(x * 0.022 + 9.3, z * 0.022 + 4.1, 5) - 1);
+	h += peak * (80 + 45 * Math.pow(crag, 1.4));
+	h += fbm(x * 0.11, z * 0.11, 3) * 5 * smooth(8, 40, h);
 	h -= 4;
 	return Math.max(h, -8);
 }
@@ -122,17 +125,18 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 		}
 		geo.computeVertexNormals();
 		const nrm = geo.attributes.normal as THREE.BufferAttribute;
-		const rock = new THREE.Color('#5b6a76'), rockWarm = new THREE.Color('#7b756c');
-		const grass = new THREE.Color('#3f5f55'), sand = new THREE.Color('#cdbb97'), snow = new THREE.Color('#f4efe6');
+		const rock = new THREE.Color('#46535f'), rockWarm = new THREE.Color('#7a6f64');
+		const grass = new THREE.Color('#3f5f55'), sand = new THREE.Color('#cdbb97'), snow = new THREE.Color('#fdfaf3');
 		const tmp = new THREE.Color();
 		for (let i = 0; i < pos.count; i++) {
 			const h = pos.getY(i);
 			const slope = 1 - nrm.getY(i);
 			const n = fbm(pos.getX(i) * 0.08, pos.getZ(i) * 0.08, 3);
-			tmp.copy(rock).lerp(rockWarm, n);
+			tmp.copy(rock).lerp(rockWarm, n * 0.8 + smooth(0.1, 0.5, slope) * 0.3);
+			tmp.multiplyScalar(0.82 + 0.36 * hash(Math.floor(pos.getX(i) * 0.5), Math.floor(pos.getZ(i) * 0.5)));
 			tmp.lerp(grass, (1 - smooth(14, 40, h + n * 12)) * (1 - smooth(0.25, 0.45, slope)));
 			tmp.lerp(sand, 1 - smooth(-1, 2.2, h));
-			const snowAmt = smooth(52, 66, h + n * 14 - slope * 40);
+			const snowAmt = smooth(58, 70, h + n * 14 - slope * 55);
 			tmp.lerp(snow, snowAmt);
 			colors[i * 3] = tmp.r;
 			colors[i * 3 + 1] = tmp.g;
@@ -142,12 +146,13 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 		scene.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true })));
 
 		// Pini
-		const count = small ? 900 : 2200;
+		const count = small ? 1600 : 4200;
 		const trees = new THREE.InstancedMesh(
 			new THREE.ConeGeometry(1, 5, 6).translate(0, 2.5, 0),
-			new THREE.MeshLambertMaterial({ color: '#223d38' }),
+			new THREE.MeshLambertMaterial({ color: '#ffffff' }),
 			count,
 		);
+		const treeCol = new THREE.Color();
 		const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
 		let placed = 0, tries = 0;
 		while (placed < count && tries < count * 40) {
@@ -157,10 +162,11 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 			if (h < 1.5 || h > 26) continue;
 			const dx = terrainHeight(x + 2, z) - h, dz = terrainHeight(x, z + 2) - h;
 			if (Math.hypot(dx, dz) > 1.1) continue;
-			const k = 0.8 + Math.random() * 1.1;
+			const k = 0.45 + Math.random() * 0.6;
 			p.set(x, h - 0.2, z);
 			s.set(k, k * (1 + Math.random() * 0.6), k);
 			m.compose(p, q, s);
+			trees.setColorAt(placed, treeCol.set('#1f3a35').lerp(new THREE.Color('#3f6350'), Math.random() * 0.7));
 			trees.setMatrixAt(placed++, m);
 		}
 		trees.count = placed;
@@ -278,15 +284,15 @@ export function initWorld(canvas: HTMLCanvasElement, reduced: boolean) {
 
 	// ---------- Camera ----------
 	const posCurve = new THREE.CatmullRomCurve3([
-		new THREE.Vector3(-34, 34, 110),
-		new THREE.Vector3(-14, 22, 74),
+		new THREE.Vector3(-70, 52, 160),
+		new THREE.Vector3(-24, 26, 84),
 		new THREE.Vector3(0, 7.5, 52),
 		new THREE.Vector3(0, 3.2, 38),
 		new THREE.Vector3(0, 2.3, 30),
 	]);
 	const lookCurve = new THREE.CatmullRomCurve3([
-		new THREE.Vector3(22, 40, -210),
-		new THREE.Vector3(18, 34, -190),
+		new THREE.Vector3(18, 58, -210),
+		new THREE.Vector3(18, 40, -190),
 		new THREE.Vector3(6, 14, -60),
 		new THREE.Vector3(0, 9, 0),
 		new THREE.Vector3(0, 6, 8),
