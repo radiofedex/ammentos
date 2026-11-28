@@ -1,0 +1,59 @@
+---
+// Pintadera di Ammentos ridisegnata in SVG (bozza pag. 1 del brand).
+// I colori si controllano con --logo-main e --logo-accent.
+interface Props {
+	class?: string;
+	/** Aggiunge le classi usate dall'animazione d'intro. */
+	animated?: boolean;
+}
+const { class: className = '', animated = false } = Astro.props;
+
+const chevrons = [0, 1, 2, 3].map((i) => {
+	const tip = 300 - 55 * i;
+	const e = 170 - 38.3 * i;
+	return `M${375 - e} ${tip - e} L375 ${tip} L${375 + e} ${tip - e}`;
+});
+const dotOffsets = [69, 107, 143, 180];
+const dots = [
+	[-1, -1], [1, -1], [-1, 1], [1, 1],
+].flatMap(([sx, sy]) => dotOffsets.map((d) => [375 + sx * d, 375 + sy * d]));
+---
+
+<svg
+	viewBox="0 0 750 750"
+	class:list={['logo', className]}
+	role="img"
+	aria-label="Ammentos"
+	fill="none"
+	stroke="var(--logo-main, #f4efe6)"
+	stroke-width="20"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+>
+	<circle class:list={{ 'logo-ring': animated }} cx="375" cy="375" r="337" stroke-width="26" pathLength="1" />
+	{[0, 90, 180, 270].map((rot) => (
+		<g transform={`rotate(${rot} 375 375)`}>
+			{chevrons.map((d) => <path class:list={{ 'logo-line': animated }} d={d} pathLength="1" />)}
+		</g>
+	))}
+	<g fill="var(--logo-main, #f4efe6)" stroke="none">
+		{dots.map(([x, y]) => <circle class:list={{ 'logo-dot': animated }} cx={x} cy={y} r="13" />)}
+	</g>
+	<circle class:list={{ 'logo-core': animated }} cx="375" cy="375" r="31" stroke="var(--logo-accent, #d9a441)" stroke-width="19" />
+</svg>
+
+<style>
+	.logo {
+		display: block;
+		overflow: visible;
+	}
+	.logo :global(.logo-ring),
+	.logo :global(.logo-line) {
+		stroke-dasharray: 1;
+	}
+	.logo :global(.logo-core),
+	.logo :global(.logo-dot) {
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+</style>

@@ -1,0 +1,99 @@
+---
+import Logo from './Logo.astro';
+---
+
+<div id="intro" class="fixed inset-0 z-[200] bg-notte" aria-hidden="true"></div>
+<div id="intro-logo" class="pointer-events-none fixed inset-0 z-[201] grid place-items-center" aria-hidden="true">
+	<Logo animated class="w-[min(64vmin,460px)]" />
+</div>
+<button
+	id="intro-skip"
+	type="button"
+	class="label fixed bottom-8 left-1/2 z-[202] -translate-x-1/2 text-avorio/50 transition-colors hover:text-avorio"
+>
+	Salta
+</button>
+
+<style is:global>
+	#intro {
+		--r: 0px;
+		-webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1.5px));
+		mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1.5px));
+	}
+	html.intro-done #intro,
+	html.intro-done #intro-logo,
+	html.intro-done #intro-skip {
+		display: none;
+	}
+</style>
+
+<script>
+	import { gsap } from 'gsap';
+
+	const root = document.documentElement;
+	const intro = document.querySelector<HTMLElement>('#intro')!;
+	const logoWrap = document.querySelector<HTMLElement>('#intro-logo')!;
+	const skip = document.querySelector<HTMLElement>('#intro-skip')!;
+	const w = window as any;
+
+	let revealed = false;
+	const reveal = () => {
+		if (revealed) return;
+		revealed = true;
+		w.__ammentosRevealed = true;
+		window.dispatchEvent(new Event('ammentos:reveal'));
+	};
+	const finish = () => {
+		root.classList.add('intro-done');
+		root.style.overflow = '';
+		w.__lenis?.start();
+		reveal();
+		try { sessionStorage.setItem('ammentos-intro', '1'); } catch {}
+		import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => ScrollTrigger.refresh());
+	};
+
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	let seen = false;
+	try { seen = sessionStorage.getItem('ammentos-intro') === '1'; } catch {}
+
+	if (reduced || seen) {
+		finish();
+	} else {
+		root.style.overflow = 'hidden';
+		w.__lenis?.stop();
+
+		const svg = logoWrap.querySelector('svg')!;
+		const lines = svg.querySelectorAll('.logo-ring, .logo-line');
+		const dots = svg.querySelectorAll('.logo-dot');
+		const core = svg.querySelector('.logo-core')!;
+		const maxR = Math.hypot(window.innerWidth, window.innerHeight) / 2 + 60;
+		const hole = { r: 0 };
+
+		gsap.set(lines, { strokeDashoffset: 1 });
+		gsap.set(dots, { scale: 0, opacity: 0 });
+		gsap.set(core, { scale: 0, opacity: 0 });
+
+		const tl = gsap.timeline({ onComplete: finish });
+		tl.to(lines, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut', stagger: { each: 0.025, from: 'start' } })
+			.to(dots, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.03 }, '-=0.9')
+			.to(core, { scale: 1, opacity: 1, duration: 0.7, ease: 'back.out(2.4)' }, '-=0.5')
+			// il logo gira
+			.to(svg, { rotation: 360, duration: 1.7, ease: 'power3.inOut', transformOrigin: '50% 50%' }, '+=0.1')
+			// il centro si apre: il foro si allarga e il logo si dissolve verso lo spettatore
+			.add(() => reveal(), '>-0.35')
+			.to(core, { scale: 9, opacity: 0, duration: 1.3, ease: 'power2.in' }, '>-0.1')
+			.to(hole, {
+				r: maxR,
+				duration: 1.7,
+				ease: 'power3.inOut',
+				onUpdate: () => intro.style.setProperty('--r', `${hole.r}px`),
+			}, '<')
+			.to(svg, { scale: 2.6, opacity: 0, duration: 1.3, ease: 'power2.in' }, '<0.1')
+			.to(skip, { opacity: 0, duration: 0.3 }, '<');
+
+		skip.addEventListener('click', () => {
+			tl.kill();
+			gsap.to([intro, logoWrap, skip], { opacity: 0, duration: 0.5, onComplete: finish });
+		});
+	}
+</script>

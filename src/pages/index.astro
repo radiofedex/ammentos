@@ -3,16 +3,18 @@ import Layout from '../layouts/Layout.astro';
 import World from '../components/World.astro';
 import Hero from '../components/Hero.astro';
 import Wave from '../components/Wave.astro';
+import Intro from '../components/Intro.astro';
 ---
 
 <Layout>
+	<Intro />
 	<World />
 	<div id="world-track" class="relative z-10">
 		<Hero />
 		<Wave />
 	</div>
 	<!-- Le sezioni successive coprono la scena con lo sfondo avorio. -->
-	<section id="club" class="relative z-10 grid min-h-[100svh] place-items-center bg-avorio px-6 text-center">
-		<p class="label text-mare">Prossima scena: il club</p>
+	<section id="club" class="relative z-10 grid min-h-[100svh] place-items-center bg-notte px-6 text-center">
+		<p class="label text-oro">Prossima scena: il club</p>
 	</section>
 </Layout>

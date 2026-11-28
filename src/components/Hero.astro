@@ -1,37 +1,43 @@
 ---
+import Logo from './Logo.astro';
+
 const links = [
 	['Il club', '#club'],
 	['Passioni', '#passioni'],
 	['I local', '#local'],
 	['Viaggi', '#viaggi'],
 ];
-
 ---
 
 <section id="hero" class="relative h-[100svh] min-h-[560px]">
-	<div class="pointer-events-none absolute inset-x-0 top-0 z-10 h-40 bg-gradient-to-b from-notte/40 to-transparent"></div>
-	<header class="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-6 md:px-12">
-		<a href="#hero" class="font-display text-lg tracking-[0.18em] text-avorio">AMMENTOS</a>
-		<nav class="hidden items-center gap-10 md:flex">
+	<header class="fixed inset-x-0 top-0 z-50 flex items-center justify-between px-6 py-5 md:px-12">
+		<a href="#hero" class="flex items-center gap-3" aria-label="Ammentos, torna in cima">
+			<Logo class="h-9 w-9" />
+			<span class="font-logo text-[0.95rem] font-light tracking-[0.34em] text-avorio">AMMENTOS</span>
+		</a>
+		<nav class="hidden items-center gap-10 md:flex" aria-label="Principale">
 			{links.map(([label, href]) => (
-				<a href={href} class="label text-avorio/90 transition-opacity hover:opacity-60">{label}</a>
+				<a href={href} class="label text-avorio/80 transition-colors hover:text-oro">{label}</a>
 			))}
-			<a href="#candidati" class="label border border-avorio/70 px-5 py-3 text-avorio transition-colors hover:bg-avorio hover:text-notte">Candidati</a>
+			<a href="#candidati" class="label border border-oro/70 px-5 py-3 text-oro transition-colors hover:bg-oro hover:text-notte">Candidati</a>
 		</nav>
-		<a href="#candidati" class="label border border-avorio/70 px-4 py-2 text-avorio md:hidden">Candidati</a>
+		<a href="#candidati" class="label border border-oro/70 px-4 py-2 text-oro md:hidden">Candidati</a>
 	</header>
 
-	<div id="hero-copy" class="absolute inset-x-0 top-[22%] z-10 px-6 text-center [text-shadow:0_2px_30px_rgba(20,32,43,0.25)]">
-		<p class="label hero-line mb-8 text-avorio/85">Milano · Club privato di viaggi</p>
-		<h1 class="hero-line font-display text-[clamp(2.6rem,11vw,9rem)] font-light leading-none tracking-[0.12em] text-avorio">
+	<div id="hero-copy" class="absolute inset-x-0 top-[26%] z-10 px-6 text-center [text-shadow:0_2px_40px_rgba(10,24,36,0.55)]">
+		<p class="label hero-line mb-8 text-avorio/80">Milano · Club privato di viaggi</p>
+		<h1 class="hero-line font-logo text-[clamp(2.4rem,10vw,8rem)] font-extralight leading-none tracking-[0.2em] text-avorio">
 			AMMENTOS
 		</h1>
 		<p class="hero-line mx-auto mt-10 max-w-md font-display text-base italic text-avorio/90 md:text-lg">
 			Un club per chi viaggia per una passione, e la vive con chi ci è nato dentro.
 		</p>
+		<a href="#candidati" class="label hero-line mt-12 inline-block border border-oro/70 px-8 py-4 text-oro transition-colors hover:bg-oro hover:text-notte">
+			Candidati al club
+		</a>
 	</div>
 
-	<div class="label absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-avorio/80">Scorri</div>
+	<div class="label absolute bottom-6 left-1/2 z-10 -translate-x-1/2 text-avorio/60">Scorri</div>
 </section>
 
 <script>
@@ -40,15 +46,14 @@ const links = [
 
 	gsap.registerPlugin(ScrollTrigger);
 
-	if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		gsap.from('.hero-line', {
-			y: 28,
-			opacity: 0,
-			duration: 1.8,
-			ease: 'power3.out',
-			stagger: 0.28,
-			delay: 0.3,
-		});
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (!reduced) {
+		gsap.set('.hero-line', { opacity: 0, y: 28 });
+		const enter = () =>
+			gsap.to('.hero-line', { y: 0, opacity: 1, duration: 1.6, ease: 'power3.out', stagger: 0.25 });
+		if ((window as any).__ammentosRevealed) enter();
+		else window.addEventListener('ammentos:reveal', enter, { once: true });
 
 		gsap.to('#hero-copy', {
 			opacity: 0,

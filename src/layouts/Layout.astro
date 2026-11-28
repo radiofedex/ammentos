@@ -18,9 +18,10 @@ const {
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}/favicon.svg`} />
+		<meta name="theme-color" content="#0a1824" />
 		<title>{title}</title>
 	</head>
-	<body class="bg-avorio text-notte">
+	<body class="bg-notte text-avorio">
 		<slot />
 		<script>
 			import Lenis from 'lenis';
@@ -36,6 +37,7 @@ const {
 				lenis.on('scroll', ScrollTrigger.update);
 				gsap.ticker.add((t) => lenis.raf(t * 1000));
 				gsap.ticker.lagSmoothing(0);
+				(window as any).__lenis = lenis;
 			}
 		</script>
 	</body>
